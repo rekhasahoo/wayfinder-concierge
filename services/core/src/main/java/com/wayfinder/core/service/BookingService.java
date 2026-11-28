@@ -1,10 +1,10 @@
 package com.wayfinder.core.service;
-
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.Optional;
 
 import com.wayfinder.core.db.Database;
@@ -51,7 +51,7 @@ public final class BookingService {
         }
     }
 
-        private static void restoreInventory(Connection c, Booking b) throws SQLException {
+            private static void restoreInventory(Connection c, Booking b) throws SQLException {
         String[] ref = b.inventoryRef().split(":");
         switch (ref[0]) {
             case "train", "flight" -> {
@@ -62,6 +62,14 @@ public final class BookingService {
             case "table" -> update(c,
                     "UPDATE table_slots SET seats_left = seats_left + ? WHERE id = ?",
                     Integer.parseInt(ref[2]), Long.parseLong(ref[1]));
+            case "room" -> {
+                // room:<roomId>:<checkIn>:<nights> -> give back every night of the stay
+                LocalDate checkOut = LocalDate.parse(ref[2]).plusDays(Integer.parseInt(ref[3]));
+                update(c, "UPDATE room_inventory SET rooms_left = rooms_left + 1 "
+                                + "WHERE room_id = ? AND date >= ? AND date < ?",
+                        Long.parseLong(ref[1]), ref[2], checkOut.toString());
+            }
+            case "cab" -> { /* a cab has no inventory to give back */ }
             default -> throw new IllegalStateException(
                     "Cancel not implemented yet for booking type: " + b.type());
         }
