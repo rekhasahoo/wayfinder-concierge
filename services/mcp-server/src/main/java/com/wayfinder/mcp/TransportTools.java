@@ -2,8 +2,8 @@ package com.wayfinder.mcp;
 
 import com.wayfinder.core.model.TransportOption;
 import com.wayfinder.core.service.TransportService;
-import org.springframework.ai.mcp.server.annotation.McpTool;
-import org.springframework.ai.mcp.server.annotation.McpToolParam;
+import org.springframework.ai.mcp.annotation.McpTool;
+import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Component;
 
 import java.sql.SQLException;
